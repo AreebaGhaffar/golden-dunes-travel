@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #060f1e;
+  --color-navy-900: #0a1628;
+  --color-navy-800: #10233f;
+  --color-navy-700: #1b3357;
+  --color-gold-300: #f2d492;
+  --color-gold-400: #e8c476;
+  --color-gold-500: #d4af5f;
+  --color-gold-600: #b8923f;
+  --color-sand-50: #fbf7ee;
+  --color-sand-100: #f5ecd9;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+body { @apply bg-sand-50 text-navy-900 antialiased; }
+.input { @apply w-full rounded-lg border border-navy-900/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-400/40; }
+.label { @apply mb-1 block text-sm font-medium text-navy-800; }
+.btn-gold { @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-semibold text-navy-950 transition hover:bg-gold-400; }
+.btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold-400/70 px-6 py-3 text-sm font-semibold text-gold-300 transition hover:bg-gold-500 hover:text-navy-950; }
+.btn-navy { @apply inline-flex items-center justify-center gap-2 rounded-full bg-navy-900 px-5 py-2.5 text-sm font-semibold text-gold-300 transition hover:bg-navy-700; }
+.card { @apply overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy-900/5 transition hover:shadow-lg; }
