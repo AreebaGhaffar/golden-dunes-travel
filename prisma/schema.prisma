@@ -1,0 +1,183 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum InquiryStatus {
+  NEW
+  READ
+  REPLIED
+  CLOSED
+}
+
+model User {
+  id           Int                  @id @default(autoincrement())
+  name         String
+  email        String               @unique
+  phone        String?
+  passwordHash String
+  role         Role                 @default(CUSTOMER)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  bookings     Booking[]
+  resetTokens  PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Destination {
+  id          Int           @id @default(autoincrement())
+  name        String
+  slug        String        @unique
+  country     String
+  shortDesc   String        @db.Text
+  description String        @db.Text
+  imageUrl    String
+  gallery     Json?
+  featured    Boolean       @default(false)
+  active      Boolean       @default(true)
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  packages    Package[]
+  bookingItems BookingItem[]
+}
+
+model Package {
+  id            Int           @id @default(autoincrement())
+  title         String
+  slug          String        @unique
+  destinationId Int?
+  destination   Destination?  @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  shortDesc     String        @db.Text
+  description   String        @db.Text
+  price         Decimal       @db.Decimal(10, 2)
+  currency      String        @default("USD")
+  durationDays  Int
+  durationNights Int          @default(0)
+  inclusions    String        @db.Text
+  exclusions    String?       @db.Text
+  imageUrl      String
+  gallery       Json?
+  featured      Boolean       @default(false)
+  active        Boolean       @default(true)
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  bookingItems  BookingItem[]
+}
+
+model GalleryImage {
+  id        Int      @id @default(autoincrement())
+  title     String
+  imageUrl  String
+  caption   String?
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Article {
+  id          Int      @id @default(autoincrement())
+  title       String
+  slug        String   @unique
+  excerpt     String   @db.Text
+  content     String   @db.LongText
+  imageUrl    String
+  author      String   @default("Golden Dunes Team")
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Booking {
+  id             Int           @id @default(autoincrement())
+  reference      String        @unique
+  userId         Int
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerName   String
+  customerEmail  String
+  customerPhone  String
+  travelDate     DateTime
+  travellers     Int
+  notes          String?       @db.Text
+  totalEstimate  Decimal       @db.Decimal(10, 2)
+  currency       String        @default("USD")
+  status         BookingStatus @default(PENDING)
+  aiSummary      String?       @db.Text
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  items          BookingItem[]
+}
+
+model BookingItem {
+  id            Int          @id @default(autoincrement())
+  bookingId     Int
+  booking       Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  destinationId Int?
+  destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  packageId     Int?
+  package       Package?     @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  title         String
+  kind          String
+  price         Decimal      @db.Decimal(10, 2)
+}
+
+model Inquiry {
+  id        Int           @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String        @db.Text
+  status    InquiryStatus @default(NEW)
+  createdAt DateTime      @default(now())
+}
+
+model SiteSettings {
+  id                Int      @id @default(1)
+  siteName          String   @default("Golden Dunes Travel")
+  tagline           String   @default("Travel & Time")
+  logoUrl           String   @default("/logo.jpg")
+  bannerImage       String   @default("/images/hero.svg")
+  bannerHeading     String   @default("Where the Desert Meets the Horizon")
+  bannerSubtext     String   @default("Handcrafted journeys across golden dunes, ancient cities and hidden oases.")
+  homeIntro         String   @db.Text
+  aboutText         String   @db.Text
+  contactText       String   @db.Text
+  email             String   @default("hello@goldendunes.travel")
+  phone             String   @default("+971 50 000 0000")
+  whatsapp          String   @default("971500000000")
+  whatsapp2         String?
+  address           String   @default("Dubai, United Arab Emirates")
+  alertEmail        String?
+  geminiApiKeyEnc   String?  @db.Text
+  facebookUrl       String?
+  instagramUrl      String?
+  twitterUrl        String?
+  updatedAt         DateTime @updatedAt
+}
